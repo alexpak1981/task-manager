@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #fff;
+        }
+        .add-form {
+            background: #16213e;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+        .form-row {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .form-row input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+        }
+        input, select, button {
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        input[type="text"], input[type="date"], select {
+            background: #0f3460;
+            color: #fff;
+        }
+        input[type="date"] {
+            width: 150px;
+        }
+        select {
+            width: 120px;
+        }
+        button {
+            background: #e94560;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #ff6b6b;
+        }
+        .filters {
+            margin-bottom: 1rem;
+            text-align: right;
+        }
+        .filters a {
+            color: #e94560;
+            text-decoration: none;
+        }
+        .filters a:hover {
+            text-decoration: underline;
+        }
+        .task-list {
+            list-style: none;
+        }
+        .task {
+            background: #16213e;
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .task.done {
+            opacity: 0.5;
+        }
+        .task.done .task-text {
+            text-decoration: line-through;
+        }
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #e94560;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .task.done .checkbox {
+            background: #e94560;
+        }
+        .checkbox::after {
+            content: "";
+        }
+        .task.done .checkbox::after {
+            content: "\2713";
+            color: #fff;
+            font-weight: bold;
+        }
+        .task-content {
+            flex: 1;
+        }
+        .task-text {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+        .task-meta {
+            font-size: 0.85rem;
+            color: #888;
+        }
+        .priority {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-right: 0.5rem;
+        }
+        .priority.high { background: #e94560; color: #fff; }
+        .priority.medium { background: #f39c12; color: #000; }
+        .priority.low { background: #3498db; color: #fff; }
+        .task-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .task-actions button, .task-actions a {
+            padding: 0.4rem 0.75rem;
+            font-size: 0.85rem;
+            text-decoration: none;
+        }
+        .btn-edit {
+            background: #3498db;
+        }
+        .btn-delete {
+            background: #666;
+        }
+        .empty {
+            text-align: center;
+            color: #666;
+            padding: 3rem;
+        }
+        .overdue {
+            color: #e94560;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Task Manager</h1>
+
+        <form class="add-form" action="/add" method="POST">
+            <div class="form-row">
+                <input type="text" name="description" placeholder="Add a new task..." required>
+                <select name="priority">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                </select>
+                <input type="date" name="due">
+                <button type="submit">Add</button>
+            </div>
+        </form>
+
+        <div class="filters">
+            {% if show_all %}
+                <a href="/">Show pending only</a>
+            {% else %}
+                <a href="/?all=true">Show all tasks</a>
+            {% endif %}
+        </div>
+
+        {% if tasks %}
+        <ul class="task-list">
+            {% for task in tasks %}
+            <li class="task {% if task.done %}done{% endif %}">
+                <form action="/done/{{ task.id }}" method="POST" style="display:contents;">
+                    <button type="submit" class="checkbox"></button>
+                </form>
+                <div class="task-content">
+                    <div class="task-text">{{ task.description }}</div>
+                    <div class="task-meta">
+                        <span class="priority {{ task.priority or 'medium' }}">{{ task.priority or 'medium' }}</span>
+                        {% if task.due %}
+                            {% set today = None %}
+                            <span {% if task.due < now().strftime('%Y-%m-%d') and not task.done %}class="overdue"{% endif %}>
+                                Due: {{ task.due }}
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <a href="/edit/{{ task.id }}" class="btn-edit" style="display:inline-block;">Edit</a>
+                    <form action="/delete/{{ task.id }}" method="POST" style="display:contents;">
+                        <button type="submit" class="btn-delete" onclick="return confirm('Delete this task?')">Delete</button>
+                    </form>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty">No tasks found. Add one above!</div>
+        {% endif %}
+    </div>
+</body>
+</html>
