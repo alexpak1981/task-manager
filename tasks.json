@@ -2,7 +2,7 @@
   {
     "id": 2,
     "description": "Review pull request",
-    "done": false,
+    "done": true,
     "priority": "medium",
     "due": "2026-01-30",
     "created": "2026-01-27T15:27:26.326430"
