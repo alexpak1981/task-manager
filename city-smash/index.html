@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>+1 City Smash</title>
+<meta name="claude:search" content="A 3D kaiju city-smashing incremental game in the browser. You play a teal monster who starts smaller than a parked car; every hit adds +1 size until you tower over skyscrapers. Smash collapsing buildings, buy upgrades, stomp, use fire breath, and beat a giant robot to unlock four cities. Toy-diorama look at sunset, night, snow and lava. Similar to +1 every click games, Katamari and Rampage.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body data-mode="load">
+<canvas id="view" aria-label="Game view"></canvas>
+<canvas id="pops" aria-hidden="true"></canvas>
+
+<section id="title">
+  <h1><b>+1</b><span>City Smash</span></h1>
+  <p>You hatch smaller than a parked car. Every hit makes you bigger. Keep hitting.</p>
+  <div class="go"><button id="play" disabled>Loading</button><button id="fresh" class="alt" hidden>Start over</button></div>
+  <div id="load"><i></i></div>
+  <p class="keys"><kbd>WASD</kbd> move <kbd>Space</kbd> or click to smash <kbd>Q</kbd> stomp <kbd>E</kbd> breath. Drag to look around.</p>
+</section>
+
+<div id="hud">
+  <div class="size"><strong id="pts">0</strong><span><b id="tall">2.0 m</b> <em id="form">Hatchling</em></span><div class="bar"><i id="next"></i></div><small id="nextl"></small></div>
+  <div class="town"><span><b id="cname">Sunset Bay</b> <em id="pct">0% flattened</em></span><div class="bar"><i id="flat"></i><u></u></div></div>
+  <div id="boss" hidden><span>Iron Titan</span><div class="bar"><i id="bhp"></i></div><div class="bar me"><i id="mhp"></i></div><small>You</small></div>
+  <div class="cash"><b id="coins">0</b><button id="pause" aria-label="Pause">II</button></div>
+  <div id="combo"><b></b><span></span></div>
+  <canvas id="radar" width="132" height="132" aria-label="City map"></canvas>
+  <button id="shopb" aria-expanded="false">Upgrades<i></i></button>
+  <div id="shop"></div>
+  <div id="acts">
+    <button id="aStomp"><i></i><b>Stomp</b><kbd>Q</kbd></button>
+    <button id="aSmash"><b>Smash</b><kbd>Space</kbd></button>
+    <button id="aBreath"><i></i><b>Breath</b><kbd>E</kbd></button>
+  </div>
+  <div id="stick"><i></i></div>
+</div>
+<div id="toast" role="status"></div>
+
+<section id="panel" hidden><div></div></section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
