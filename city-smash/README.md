@@ -33,6 +33,8 @@ pip install bpy
 python blender/build_assets.py
 ```
 
+The script also writes `assets/models-embedded.js`, a base64 copy that the game loads on hosts that refuse `.glb` files. Git ignores it.
+
 If the size of `models.glb` changes, update `total` in `load()` in `js/main.js`. The loading bar uses it.
 
 ## Code layout

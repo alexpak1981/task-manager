@@ -39,10 +39,12 @@ const cost = (u) => Math.round(u.c * u.g ** S.up[u.id]);
 
 // ------------------------------------------------------------------ boot
 async function load() {
-  const bar = document.querySelector('#load i'), res = await fetch('assets/models.glb'); if (!res.ok) throw new Error('models ' + res.status);
-  const total = 4542696, rd = res.body.getReader(), parts = []; let got = 0;
-  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; bar.style.width = Math.min(100, got / total * 100) + '%'; }
-  const buf = await new Blob(parts).arrayBuffer(), gltf = await new GLTFLoader().parseAsync(buf, ''), md = {}, rigs = {};
+  const bar = document.querySelector('#load i'), res = await fetch('assets/models.glb').catch(() => null);
+  const total = 4542696, parts = []; let got = 0; const rd = res?.ok ? res.body.getReader() : null;
+  while (rd) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; bar.style.width = Math.min(100, got / total * 100) + '%'; }
+  let buf = await new Blob(parts).arrayBuffer();
+  if (new TextDecoder().decode(buf.slice(0, 4)) !== 'glTF') buf = Uint8Array.from(atob((await import('../assets/models-embedded.js')).default), (c) => c.charCodeAt(0)).buffer; // hosts that refuse .glb files
+  const gltf = await new GLTFLoader().parseAsync(buf, ''), md = {}, rigs = {};
   for (const o of [...gltf.scene.children]) {
     if (/Rig$/.test(o.name)) { rigs[o.name] = o; continue; } if (!o.isMesh) continue;
     const [n, p] = o.name.split('__p'); const m = md[n] ??= { parts: [] }; o.geometry.computeBoundingSphere();

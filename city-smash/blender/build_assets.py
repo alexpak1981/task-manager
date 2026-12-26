@@ -10,6 +10,7 @@ Conventions
   * UV.y: 1 = surface takes the per-instance tint.
   * "<name>__pN" objects are the pre-fractured pieces of "<name>".
 """
+import base64
 import math
 import os
 import random
@@ -1155,6 +1156,8 @@ os.makedirs(OUT, exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "models.glb"), export_format="GLB", export_yup=True, export_apply=False,
                           export_animations=False, export_materials="NONE" if "--nomat" in argv else "EXPORT",
                           export_vertex_color="ACTIVE", export_skins=True, export_texcoords=True, export_normals=True)
+with open(os.path.join(OUT, "models.glb"), "rb") as src, open(os.path.join(OUT, "models-embedded.js"), "w") as dst:
+    dst.write('export default "' + base64.b64encode(src.read()).decode() + '";\n')
 tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.objects if o.type == "MESH")
 print("objects", len(bpy.data.objects), "tris", tris, "bytes", os.path.getsize(os.path.join(OUT, "models.glb")))
 
@@ -1170,4 +1173,4 @@ for o in list(bpy.data.objects):
     w = 30 if o.type == "ARMATURE" or o.name in BUILDINGS else 14
     o.location.x += x
     x += w if o.name != "mountain" else 200
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "..", "blender", "city_smash.blend"), compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), "city_smash.blend"), compress=True)
